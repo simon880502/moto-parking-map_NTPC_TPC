@@ -10,6 +10,7 @@
   --c2: #2563eb;   /* 身障 */
   --c3: #d97706;   /* 時段性禁停 */
   --lot: #be123c;  /* 停車場 */
+  --bay: #0891b2;  /* 新北停車彎 */
   --sheet-peek: 168px;
   font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   color: var(--ink);
@@ -84,6 +85,10 @@ body.sheet-open .fab-col { bottom: calc(62vh + 16px); }
 .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700; }
 .c0 { background: var(--c0); } .c1 { background: var(--c1); } .c2 { background: var(--c2); } .c3 { background: var(--c3); }
 .lot { background: var(--lot); border-radius: 4px; }
+.bay { background: var(--bay); border-radius: 4px; }
+.pin-bay { border-radius: 5px; background: var(--bay); }
+.pin-bay.approx { background: #fff; color: var(--bay); border: 2px dashed var(--bay); }
+.tag { display: inline-block; font-size: 11px; padding: 0 5px; border-radius: 4px; background: #fef3c7; color: #92400e; margin-left: 4px; vertical-align: 1px; }
 
 /* map markers */
 .pin { border-radius: 50%; color: #fff; font-weight: 700; font-size: 11px; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .4); }
@@ -92,6 +97,8 @@ body.sheet-open .fab-col { bottom: calc(62vh + 16px); }
 .marker-cluster div { background: rgb(15 118 110 / .9); color: #fff; width: 32px; height: 32px; margin: 4px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
 .marker-cluster.lots { background: rgb(190 18 60 / .25); }
 .marker-cluster.lots div { background: rgb(190 18 60 / .9); }
+.marker-cluster.bays { background: rgb(8 145 178 / .25); }
+.marker-cluster.bays div { background: rgb(8 145 178 / .9); }
 .me { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgb(37 99 235 / .4), 0 1px 4px rgb(0 0 0 / .4); }
 
 .pop h3 { margin: 0 0 4px; font-size: 15px; }

@@ -42,7 +42,7 @@
     <ol id="near-list" class="list"></ol>
   </div>
   <div class="panel hidden" id="panel-bays">
-    <p class="muted">新北市的「機車停車彎」只有地址、沒有座標，所以不畫在地圖上；點地址會用 Google 地圖查詢。</p>
+    <p class="muted">新北市的「機車停車彎」原始資料只有地址，座標是用 OpenStreetMap 由地址推算的：標「約略」的只定位到路段。點有座標的會跳到地圖，沒座標的用 Google 地圖查。</p>
     <div class="row">
       <select id="bay-area" aria-label="行政區"><option value="">全部行政區</option></select>
       <input id="bay-q" type="search" placeholder="搜尋路名" aria-label="搜尋路名">
@@ -54,6 +54,7 @@
     <label class="chk"><input type="checkbox" id="lyr-1" checked> <span class="dot c1"></span>汽機車共用格</label>
     <label class="chk"><input type="checkbox" id="lyr-2" checked> <span class="dot c2"></span>身障機車格</label>
     <label class="chk"><input type="checkbox" id="lyr-3"> <span class="dot c3"></span>時段性禁停機車格</label>
+    <label class="chk"><input type="checkbox" id="lyr-bays" checked> <span class="dot bay"></span>新北機車停車彎</label>
     <label class="chk"><input type="checkbox" id="lyr-lots" checked> <span class="dot lot">P</span>停車場（有機車位）</label>
     <p id="meta" class="muted small"></p>
   </div>
@@ -65,11 +66,11 @@
   <ul>
     <li><b>臺北市路邊停車格位</b>（臺北市停車管理工程處）：每一格機車格的位置，地圖上把同一路段附近的格子合併成一點並顯示格數。</li>
     <li><b>新北市路邊停車空位查詢</b>（新北市交通局）：只含收費路段的機車格，數量很少。</li>
-    <li><b>新北市機車停車彎資訊</b>：只有地址，列在「新北停車彎」分頁。</li>
+    <li><b>新北市機車停車彎資訊</b>：原始資料只有地址，座標由 OpenStreetMap Nominatim 推算；標「約略」的只定位到路段，實際位置可能差幾百公尺。</li>
     <li><b>雙北停車場資訊</b>：只列出有機車位的停車場。</li>
   </ul>
   <p class="muted">新北市沒有公開完整的路邊機車格座標，所以新北的路邊格會比實際少很多。現場標線與告示為準。</p>
-  <p class="muted small">地圖 © OpenStreetMap 貢獻者</p>
+  <p class="muted small">地圖與停車彎地址定位 © OpenStreetMap 貢獻者（ODbL）</p>
   <form method="dialog"><button class="btn">知道了</button></form>
 </dialog>
 

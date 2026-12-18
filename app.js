@@ -26,7 +26,17 @@
     iconCreateFunction: (c) => L.divIcon({ html: `<div>P${c.getChildCount()}</div>`, className: 'marker-cluster lots', iconSize: [40, 40] }),
   });
 
-  // all points (spots + lots) for nearest search
+  const bayLayer = L.markerClusterGroup({
+    chunkedLoading: true, maxClusterRadius: 40, showCoverageOnHover: false, disableClusteringAtZoom: 17,
+    iconCreateFunction: (c) => {
+      const n = c.getAllChildMarkers().reduce((s, m) => s + m.options.n, 0);
+      return L.divIcon({ html: `<div>${n}</div>`, className: 'marker-cluster bays', iconSize: [40, 40] });
+    },
+  });
+  const BAY_COLOR = '#0891b2';
+  const PREC = { house: '門牌', poi: '地標', road: '約略（只定位到路段）' };
+
+  // all points (spots + lots + bays) for nearest search
   const points = [];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const navUrl = (lat, lon) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
@@ -44,6 +54,20 @@
       ${p.fee ? `<p>收費：${esc(p.fee)}</p>` : ''}
       ${distLine(p)}
       <a class="btn" href="${navUrl(p.lat, p.lon)}" target="_blank" rel="noopener">Google 導航</a></div>`;
+  }
+  function bayIcon(p) {
+    const approx = p.prec === 'road';
+    return L.divIcon({ className: '', html: `<div class="pin pin-bay${approx ? ' approx' : ''}" style="width:26px;height:22px">${p.n}</div>`, iconSize: [26, 22] });
+  }
+  function bayPopup(p) {
+    const q = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('新北市' + p.area + p.addr)}`;
+    return `<div class="pop"><h3>${esc(p.addr)}</h3>
+      <p>新北市機車停車彎：<b>${p.n}</b> 格</p>
+      <p>新北市${esc(p.area)}</p>
+      <p>位置精度：${esc(PREC[p.prec] || '')}${p.prec === 'road' ? '<br>實際位置可能差幾百公尺，請用地址確認' : ''}</p>
+      ${distLine(p)}
+      <a class="btn" href="${navUrl(p.lat, p.lon)}" target="_blank" rel="noopener">Google 導航</a>
+      <a class="btn" style="background:#475569" href="${q}" target="_blank" rel="noopener">查地址</a></div>`;
   }
   function lotPopup(p) {
     return `<div class="pop"><h3>${esc(p.title)}</h3>
@@ -96,10 +120,23 @@
     }
     lotLayer.addLayers(lotMarkers);
 
+    const bayMarkers = [];
+    for (const b of bays.bays) {
+      if (b.lat == null) continue;
+      const p = { kind: 'bay', lat: b.lat, lon: b.lon, n: b.n, title: b.addr, addr: b.addr, area: b.area, prec: b.prec, city: '新北市' };
+      const m = L.marker([b.lat, b.lon], { icon: bayIcon(p), n: b.n });
+      m.bindPopup(() => bayPopup(p));
+      p.marker = m;
+      b.point = p;
+      bayMarkers.push(m);
+      points.push(p);
+    }
+    bayLayer.addLayers(bayMarkers);
+
     applyLayerToggles();
     setupBays(bays.bays);
     const m = spots.meta;
-    $('#meta').textContent = `資料更新：${m.updated}｜臺北路邊機車格 ${m.taipei_cells.toLocaleString()} 格、新北收費路段機車格 ${m.ntpc_cells} 格、停車場 ${m.lots} 處、新北停車彎 ${m.bays} 處`;
+    $('#meta').textContent = `資料更新：${m.updated}｜臺北路邊機車格 ${m.taipei_cells.toLocaleString()} 格、新北收費路段機車格 ${m.ntpc_cells} 格、停車場 ${m.lots} 處、新北停車彎 ${m.bays} 處（${m.bays_located ?? 0} 處有推算座標）`;
     refreshNear();
   }
 
@@ -107,6 +144,7 @@
   function applyLayerToggles() {
     catLayers.forEach((lyr, i) => toggle(lyr, $(`#lyr-${i}`).checked));
     toggle(lotLayer, $('#lyr-lots').checked);
+    toggle(bayLayer, $('#lyr-bays').checked);
     refreshNear();
   }
   function toggle(lyr, on) {
@@ -115,8 +153,11 @@
   }
   [0, 1, 2, 3].forEach((i) => $(`#lyr-${i}`).addEventListener('change', applyLayerToggles));
   $('#lyr-lots').addEventListener('change', applyLayerToggles);
+  $('#lyr-bays').addEventListener('change', applyLayerToggles);
   function visible(p) {
-    return p.kind === 'lot' ? $('#lyr-lots').checked : $(`#lyr-${p.cat}`).checked;
+    if (p.kind === 'lot') return $('#lyr-lots').checked;
+    if (p.kind === 'bay') return $('#lyr-bays').checked;
+    return $(`#lyr-${p.cat}`).checked;
   }
 
   // ---------- distance ----------
@@ -147,8 +188,10 @@
     const ol = $('#near-list');
     ol.replaceChildren(...list.map(({ p, d }) => {
       const li = document.createElement('li');
-      const color = p.kind === 'lot' ? '#be123c' : COLORS[p.cat];
-      const label = p.kind === 'lot' ? `停車場｜機車位 ${p.n}` : `${p.catName}｜約 ${p.n} 格｜${p.city}${p.area ? ' ' + p.area : ''}`;
+      const color = p.kind === 'lot' ? '#be123c' : p.kind === 'bay' ? BAY_COLOR : COLORS[p.cat];
+      const label = p.kind === 'lot' ? `停車場｜機車位 ${p.n}`
+        : p.kind === 'bay' ? `新北停車彎｜${p.n} 格｜${p.area}${p.prec === 'road' ? '｜位置約略' : ''}`
+        : `${p.catName}｜約 ${p.n} 格｜${p.city}${p.area ? ' ' + p.area : ''}`;
       li.innerHTML = `<button class="item"><span class="badge" style="background:${color}">${p.kind === 'lot' ? 'P' : p.n}</span>
         <span class="txt"><div class="t1">${esc(p.title)}</div><div class="t2">${esc(label)}</div></span>
         <span class="dist">${fmtDist(d)}</span></button>`;
@@ -159,7 +202,8 @@
 
   function focusPoint(p) {
     if (window.innerWidth < 900) setSheet(false);
-    const layer = p.kind === 'lot' ? lotLayer : catLayers[p.cat];
+    const layer = p.kind === 'lot' ? lotLayer : p.kind === 'bay' ? bayLayer : catLayers[p.cat];
+    if (!map.hasLayer(layer)) map.addLayer(layer);
     layer.zoomToShowLayer(p.marker, () => p.marker.openPopup());
   }
 
@@ -217,8 +261,15 @@
       $('#bay-list').replaceChildren(...rows.map((b) => {
         const li = document.createElement('li');
         const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('新北市' + b.area + b.addr)}`;
-        li.innerHTML = `<a class="item" href="${url}" target="_blank" rel="noopener"><span class="badge" style="background:${COLORS[0]}">${b.n}</span>
-          <span class="txt"><div class="t1">${esc(b.addr)}</div><div class="t2">新北市${esc(b.area)}｜機車停車彎 ${b.n} 格</div></span></a>`;
+        const tag = !b.point ? '<span class="tag">無座標</span>' : b.prec === 'road' ? '<span class="tag">約略</span>' : '';
+        const inner = `<span class="badge" style="background:${BAY_COLOR}">${b.n}</span>
+          <span class="txt"><div class="t1">${esc(b.addr)}</div><div class="t2">新北市${esc(b.area)}｜機車停車彎 ${b.n} 格${tag}</div></span>`;
+        if (b.point) {
+          li.innerHTML = `<button class="item">${inner}</button>`;
+          li.querySelector('button').addEventListener('click', () => focusPoint(b.point));
+        } else {
+          li.innerHTML = `<a class="item" href="${url}" target="_blank" rel="noopener">${inner}</a>`;
+        }
         return li;
       }));
     };

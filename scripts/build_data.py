@@ -193,14 +193,25 @@ def build_lots(tp_raw, ntpc_raw):
 
 
 def build_bays(raw):
-    """New Taipei motorcycle parking bays: addresses only (no coordinates in source)."""
+    """New Taipei motorcycle parking bays. The source has addresses only; coordinates
+    come from data/geocache.json (see scripts/geocode_bays.py)."""
+    cache_path = os.path.join(os.path.dirname(__file__), "..", "data", "geocache.json")
+    cache = json.load(open(cache_path, encoding="utf-8")) if os.path.exists(cache_path) else {}
     out = []
+    located = 0
     for r in read_csv(raw):
         n = to_int(r.get("parking_lots1quantity")) + to_int(r.get("parking_lots2quantity"))
         if n <= 0:
             continue
-        out.append({"area": (r.get("area") or "").strip() + "區", "addr": (r.get("address") or "").strip(), "n": n})
-    log(f"New Taipei motorcycle bays (address only): {len(out)}")
+        area = (r.get("area") or "").strip() + "區"
+        addr = (r.get("address") or "").strip()
+        b = {"area": area, "addr": addr, "n": n}
+        g = cache.get(f"{area}|{addr}")
+        if g:
+            b["lat"], b["lon"], b["prec"] = g
+            located += 1
+        out.append(b)
+    log(f"New Taipei motorcycle bays: {len(out)} ({located} with coordinates)")
     return out
 
 
@@ -245,7 +256,7 @@ def main():
     spots = pack_spots(tp_spots + nt_spots)
     now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     meta = {"updated": now, "taipei_cells": tp_total, "ntpc_cells": nt_total, "points": len(spots["rows"]),
-            "lots": len(lots), "bays": len(bays)}
+            "lots": len(lots), "bays": len(bays), "bays_located": sum(1 for b in bays if "lat" in b)}
     spots["meta"] = meta
     with open(os.path.join(a.out, "spots.json"), "w", encoding="utf-8") as f:
         json.dump(spots, f, ensure_ascii=False, separators=(",", ":"))

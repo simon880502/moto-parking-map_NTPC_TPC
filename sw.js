@@ -1,5 +1,5 @@
 /* Service worker: app shell cache-first, data network-first, map tiles cache with a cap. */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`;
 const DATA = 'data';
 const TILES = 'tiles';

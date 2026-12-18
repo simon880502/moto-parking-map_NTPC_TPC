@@ -20,11 +20,17 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install dependencies
+        run: python -m pip install --quiet -r scripts/requirements.txt
+
+      - name: Geocode new New Taipei bay addresses (Nominatim, 1 req/s)
+        continue-on-error: true
+        timeout-minutes: 40
+        run: python scripts/geocode_bays.py --limit 400
+
       - name: Refresh open data
         id: refresh
-        run: |
-          python -m pip install --quiet -r scripts/requirements.txt
-          python scripts/build_data.py
+        run: python scripts/build_data.py
 
       - name: Commit updated data
         run: |
