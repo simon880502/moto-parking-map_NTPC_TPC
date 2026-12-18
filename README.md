@@ -23,15 +23,15 @@
 新北市目前沒有公開完整的路邊機車格座標，所以新北的路邊格會比實際少。
 
 ## 自動更新
-`.github/workflows/pages.yml` 每月 4 日自動重新下載資料、更新 `docs/data/` 並部署到 GitHub Pages；也可以在 Actions 頁面手動執行「Update data & deploy」。
+`.github/workflows/pages.yml` 每月 4 日自動重新下載資料、更新 `data/`，GitHub Pages 會自動重新發佈；也可以在 Actions 頁面手動執行「Update data & deploy」。
 
 失敗通知：在 repo 的 Settings → Secrets and variables → Actions → Variables 新增 `NTFY_TOPIC`（你的 ntfy 主題名稱），資料更新失敗時會推播到 ntfy。
 
 ## 本機開發
 ```bash
 pip install -r scripts/requirements.txt
-python scripts/build_data.py --cache .cache   # 產生 docs/data/*.json
-cd docs && python -m http.server 8000
+python scripts/build_data.py --cache .cache   # 產生 data/*.json
+python -m http.server 8000
 ```
 
-地圖 © OpenStreetMap 貢獻者；Leaflet、Leaflet.markercluster（BSD/MIT，見 docs/vendor）。
+地圖 © OpenStreetMap 貢獻者；Leaflet、Leaflet.markercluster（BSD/MIT，見 vendor/）。

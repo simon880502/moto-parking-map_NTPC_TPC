@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download Taipei / New Taipei open data and build docs/data/*.json for the map.
+"""Download Taipei / New Taipei open data and build data/*.json for the map.
 
 Sources (all government open data):
   - 臺北市路邊停車格位 (SHP, cell polygons, TWD97)        data.taipei dataset 128288
@@ -228,7 +228,7 @@ def pack_spots(spots):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", help="keep downloads in this directory")
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "docs", "data"))
+    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "data"))
     a = ap.parse_args()
     if a.cache:
         os.makedirs(a.cache, exist_ok=True)
