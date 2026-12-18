@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>雙北機車停車地圖</title>
+<meta name="description" content="臺北市、新北市路邊機車停車格與停車場地圖，依 GPS 找最近的機車格。">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="機車停車">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>🛵 雙北機車停車</h1>
+  <button id="btn-info" class="icon-btn" aria-label="資料說明">ⓘ</button>
+</header>
+
+<main id="map" aria-label="地圖"></main>
+
+<div class="fab-col">
+  <button id="btn-locate" class="fab" aria-label="定位我的位置" title="定位我的位置">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+  </button>
+</div>
+
+<section id="sheet" class="sheet collapsed" aria-label="附近機車停車">
+  <button id="sheet-handle" class="handle" aria-label="展開或收合清單"><span></span></button>
+  <div class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="near">附近</button>
+    <button role="tab" class="tab" data-tab="bays">新北停車彎</button>
+    <button role="tab" class="tab" data-tab="layers">圖層</button>
+  </div>
+  <div class="panel" id="panel-near">
+    <p id="near-status" class="muted">按右下角 ◎ 定位，列出離你最近的機車格。也可以拖動地圖，清單會以地圖中心計算。</p>
+    <ol id="near-list" class="list"></ol>
+  </div>
+  <div class="panel hidden" id="panel-bays">
+    <p class="muted">新北市的「機車停車彎」只有地址、沒有座標，所以不畫在地圖上；點地址會用 Google 地圖查詢。</p>
+    <div class="row">
+      <select id="bay-area" aria-label="行政區"><option value="">全部行政區</option></select>
+      <input id="bay-q" type="search" placeholder="搜尋路名" aria-label="搜尋路名">
+    </div>
+    <ol id="bay-list" class="list"></ol>
+  </div>
+  <div class="panel hidden" id="panel-layers">
+    <label class="chk"><input type="checkbox" id="lyr-0" checked> <span class="dot c0"></span>路邊機車格</label>
+    <label class="chk"><input type="checkbox" id="lyr-1" checked> <span class="dot c1"></span>汽機車共用格</label>
+    <label class="chk"><input type="checkbox" id="lyr-2" checked> <span class="dot c2"></span>身障機車格</label>
+    <label class="chk"><input type="checkbox" id="lyr-3"> <span class="dot c3"></span>時段性禁停機車格</label>
+    <label class="chk"><input type="checkbox" id="lyr-lots" checked> <span class="dot lot">P</span>停車場（有機車位）</label>
+    <p id="meta" class="muted small"></p>
+  </div>
+</section>
+
+<dialog id="info">
+  <h2>資料說明</h2>
+  <p>本地圖使用政府開放資料，每月自動更新一次，<b>不是即時空位</b>。</p>
+  <ul>
+    <li><b>臺北市路邊停車格位</b>（臺北市停車管理工程處）：每一格機車格的位置，地圖上把同一路段附近的格子合併成一點並顯示格數。</li>
+    <li><b>新北市路邊停車空位查詢</b>（新北市交通局）：只含收費路段的機車格，數量很少。</li>
+    <li><b>新北市機車停車彎資訊</b>：只有地址，列在「新北停車彎」分頁。</li>
+    <li><b>雙北停車場資訊</b>：只列出有機車位的停車場。</li>
+  </ul>
+  <p class="muted">新北市沒有公開完整的路邊機車格座標，所以新北的路邊格會比實際少很多。現場標線與告示為準。</p>
+  <p class="muted small">地圖 © OpenStreetMap 貢獻者</p>
+  <form method="dialog"><button class="btn">知道了</button></form>
+</dialog>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
